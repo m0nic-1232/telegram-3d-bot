@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Загрузить аватарку</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a0f;
+            font-family: 'Segoe UI', sans-serif;
+            color: #e0e0e0;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(145deg, rgba(15, 15, 25, 0.92), rgba(10, 10, 20, 0.96));
+            border: 1px solid rgba(120, 80, 255, 0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px rgba(100, 60, 255, 0.12);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #e0e0ff, #a78bfa, #7c5cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        p {
+            font-size: 13px;
+            color: rgba(167, 139, 250, 0.6);
+            margin-bottom: 24px;
+        }
+
+        .upload-area {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 24px;
+            border: 2px dashed rgba(120, 80, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: rgba(120, 80, 255, 0.7);
+            background: rgba(120, 80, 255, 0.05);
+        }
+
+        .upload-area.has-image {
+            border-style: solid;
+            border-color: rgba(120, 80, 255, 0.5);
+        }
+
+        .upload-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            color: rgba(120, 80, 255, 0.5);
+        }
+
+        .upload-label {
+            font-size: 12px;
+            color: rgba(200, 200, 220, 0.4);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .btn-save {
+            display: inline-block;
+            padding: 12px 32px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #7c5cff, #a78bfa);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(120, 80, 255, 0.4);
+        }
+
+        .btn-save:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status {
+            margin-top: 16px;
+            font-size: 12px;
+            color: rgba(167, 139, 250, 0.6);
+            min-height: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            font-size: 12px;
+            color: rgba(120, 80, 255, 0.5);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: rgba(120, 80, 255, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Загрузка аватарки</h1>
+        <p>Выберите изображение для профиля</p>
+
+        <div class="upload-area" id="upload-area">
+            <div id="placeholder">
+                <div class="upload-icon">📷</div>
+                <div class="upload-label">Нажмите или перетащите</div>
+            </div>
+            <img id="preview" class="preview" alt="Preview">
+        </div>
+
+        <input type="file" id="file-input" accept="image/*">
+
+        <button class="btn-save" id="btn-save" disabled>Сохранить</button>
+
+        <div class="status" id="status"></div>
+
+        <a href="index.html" class="back-link">← Вернуться на главную</a>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const preview = document.getElementById('preview');
+        const placeholder = document.getElementById('placeholder');
+        const btnSave = document.getElementById('btn-save');
+        const status = document.getElementById('status');
+
+        let currentFile = null;
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(120, 80, 255, 0.7)';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '';
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleFile(file);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+
+        function handleFile(file) {
+            currentFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+                uploadArea.classList.add('has-image');
+                btnSave.disabled = false;
+                status.textContent = 'Готово к сохранению: ' + file.name;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        btnSave.addEventListener('click', () => {
+            if (!currentFile) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                // Сохраняем как base64 в avatar.js
+                const data = e.target.result;
+                const avatarScript = `// Avatar data — загружается автоматически в scene.js\nwindow.AVATAR_DATA_URL = ${JSON.stringify(data)};`;
+
+                // Создаём Blob и скачиваем
+                const blob = new Blob([avatarScript], { type: 'text/javascript' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'avatar.js';
+                a.click();
+                URL.revokeObjectURL(url);
+
+                status.textContent = '✅ avatar.js скачан! Положите его в папку webapp/';
+                btnSave.disabled = true;
+            };
+            reader.readAsDataURL(currentFile);
+        });
+    </script>
+</body>
+</html>
