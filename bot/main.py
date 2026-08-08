@@ -10,7 +10,7 @@ from aiogram.utils.keyboard import ReplyKeyboardBuilder
 BOT_TOKEN = os.getenv("BOT_TOKEN", "8818430898:AAHtugX6y4ra9ZOCHytqylnqrsCFZDnI5PA")
 
 # URL вашего Web App (после публикации на GitHub Pages или хостинге)
-WEB_APP_URL = "https://your-username.github.io/telegram-3d-bot/"
+WEB_APP_URL = "https://telegram-3d-bot-gqb7.vercel.app/"
 
 # ============================================================
 # БОТ
