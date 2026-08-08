@@ -1,0 +1,22 @@
+{
+  "name": "telegram-3d-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot with interactive 3D profile using Three.js",
+  "type": "module",
+  "scripts": {
+    "build": "echo 'Static site - no build required'",
+    "dev": "python3 -m http.server 8000 --directory webapp"
+  },
+  "keywords": [
+    "telegram",
+    "bot",
+    "3d",
+    "threejs",
+    "webapp"
+  ],
+  "author": "m0nic",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/speed-insights": "^1.0.0"
+  }
+}
