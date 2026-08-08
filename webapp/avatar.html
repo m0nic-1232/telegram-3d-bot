@@ -99,7 +99,7 @@
             display: none;
         }
 
-        .btn-save {
+        .btn-save, .btn-login {
             display: inline-block;
             padding: 12px 32px;
             font-size: 14px;
@@ -113,7 +113,7 @@
             letter-spacing: 1px;
         }
 
-        .btn-save:hover {
+        .btn-save:hover, .btn-login:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 20px rgba(120, 80, 255, 0.4);
         }
@@ -147,7 +147,19 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <!-- Login Screen -->
+    <div class="container" id="login-screen">
+        <h1>Загрузка аватарки</h1>
+        <p>Введите пароль для доступа</p>
+        <div style="margin: 24px auto; width: 220px;">
+            <input type="password" id="password-input" placeholder="Пароль" style="width: 100%; padding: 12px 16px; font-size: 14px; background: rgba(15, 15, 25, 0.9); border: 1px solid rgba(120, 80, 255, 0.3); border-radius: 10px; color: #e0e0e0; outline: none; text-align: center; letter-spacing: 2px;" />
+        </div>
+        <button class="btn-login" id="btn-login">Войти</button>
+        <div class="status" id="login-status"></div>
+    </div>
+
+    <!-- Upload Screen -->
+    <div class="container" id="upload-screen" style="display: none;">
         <h1>Загрузка аватарки</h1>
         <p>Выберите изображение для профиля</p>
 
@@ -169,6 +181,14 @@
     </div>
 
     <script>
+        const CORRECT_PASSWORD = "Pp12357890";
+
+        const loginScreen = document.getElementById('login-screen');
+        const uploadScreen = document.getElementById('upload-screen');
+        const passwordInput = document.getElementById('password-input');
+        const btnLogin = document.getElementById('btn-login');
+        const loginStatus = document.getElementById('login-status');
+
         const uploadArea = document.getElementById('upload-area');
         const fileInput = document.getElementById('file-input');
         const preview = document.getElementById('preview');
@@ -178,6 +198,29 @@
 
         let currentFile = null;
 
+        // --- Login ---
+        btnLogin.addEventListener('click', attemptLogin);
+        passwordInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') attemptLogin();
+        });
+
+        function attemptLogin() {
+            if (passwordInput.value === CORRECT_PASSWORD) {
+                loginScreen.style.display = 'none';
+                uploadScreen.style.display = 'block';
+            } else {
+                loginStatus.textContent = '❌ Неверный пароль';
+                loginStatus.style.color = 'rgba(255, 80, 80, 0.7)';
+                passwordInput.value = '';
+                passwordInput.focus();
+                setTimeout(() => {
+                    loginStatus.textContent = '';
+                    loginStatus.style.color = '';
+                }, 2000);
+            }
+        }
+
+        // --- Upload ---
         uploadArea.addEventListener('click', () => fileInput.click());
 
         uploadArea.addEventListener('dragover', (e) => {
@@ -222,11 +265,9 @@
 
             const reader = new FileReader();
             reader.onload = (e) => {
-                // Сохраняем как base64 в avatar.js
                 const data = e.target.result;
-                const avatarScript = `// Avatar data — загружается автоматически в scene.js\nwindow.AVATAR_DATA_URL = ${JSON.stringify(data)};`;
+                const avatarScript = '// Avatar data — загружается автоматически в scene.js\nwindow.AVATAR_DATA_URL = ' + JSON.stringify(data) + ';';
 
-                // Создаём Blob и скачиваем
                 const blob = new Blob([avatarScript], { type: 'text/javascript' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
