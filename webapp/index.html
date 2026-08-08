@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>m0nic — 3D Profile</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Telegram Web Apps SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <!-- Canvas для Three.js -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- UI оверлей -->
+    <div id="ui-overlay">
+        <div id="profile-card" class="card">
+            <div class="card-glow"></div>
+            <div class="avatar-container">
+                <div class="avatar-ring"></div>
+                <div class="avatar">
+                    <span class="avatar-text">m0</span>
+                </div>
+            </div>
+            <h1 class="name">m0nic</h1>
+            <p class="subtitle">Developer & Creator</p>
+            <div class="divider"></div>
+            <div class="skills">
+                <span class="skill-tag">Programming</span>
+                <span class="skill-tag">Web Dev</span>
+                <span class="skill-tag">Creative</span>
+                <span class="skill-tag">Design</span>
+            </div>
+            <div class="divider"></div>
+            <div class="contact-list">
+                <div class="contact-item">
+                    <span class="contact-icon">✉️</span>
+                    <span class="contact-text">contact@email.com</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">💬</span>
+                    <span class="contact-text">@m0nic</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">🌐</span>
+                    <span class="contact-text">github.com/m0nic</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <span class="footer-text">✦ Drag to rotate ✦</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script src="js/particles.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
